@@ -1,0 +1,18 @@
+[package]
+name = "petri"
+version = "0.1.0"
+edition = "2021"
+description = "Disposable, network-restricted VMs for coding agents: a thin control layer over Quickemu/QEMU, nftables, WireGuard and SSH, with a throwaway overlay disk, live workspace share, default-deny egress, and a tabbed TUI dashboard. No custom hypervisor, kernel, firewall or VPN code."
+license = "MIT"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+ratatui = "0.29"
+crossterm = "0.28"
+libc = "0.2"
+vt100 = "0.15"
+
+[profile.release]
+lto = true

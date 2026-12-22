@@ -1,0 +1,75 @@
+# Example: bring an existing Quickemu NixOS disk under petri management.
+#
+# Stop the old VM first, then (adjust the paths to your machine):
+#   mkdir -p ~/vms/nixos
+#   cp --reflink=auto /path/to/existing-vm/disk.qcow2 ~/vms/nixos/base.qcow2
+#   cp examples/nixos.toml ~/vms/nixos/petri.toml
+#   petri net apply          # creates the per-VM bridge + nft rules on the host
+#   petri up nixos           # boots from ~/vms/nixos/disk.qcow2 (overlay on base.qcow2)
+#
+# The copied disk is the clean reset point: `petri reset nixos` throws
+# away the overlay and boots fresh from base.qcow2 again.
+
+name = "nixos"
+index = 2                      # 10.99.2.0/30: host .1, VM .2, bridge br-nixos
+ram = "2G"
+cores = 4
+disk = "32G"
+user = "nixos"                 # guest user of the existing disk
+agent = "opencode"
+
+# Host directory shared with the guest at /workspace (adjust to your machine).
+workspace = "/home/user/vms/nixos/workspace"
+
+# Base qcow2 copied from the existing VM. Absolute host path; petri creates
+# an overlay at ~/vms/nixos/disk.qcow2 on top of it.
+base_image = "/home/user/vms/nixos/base.qcow2"
+
+dns = "8.8.8.8"
+# A coding agent needs many endpoints (APIs, models, registries):
+# allow all outbound IPv4 for this VM. Set false to use [[allow]] only.
+allow_all = true
+display = "none"
+boot = "efi"                   # UEFI/systemd-boot disk; use "legacy" for BIOS
+imported = false               # petri manages boot/reset/network for this VM
+
+# Egress allowlist for this VM (default-deny; edit and re-run `petri net apply`).
+[[allow]]
+host = "api.anthropic.com"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "api.openai.com"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "github.com"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "api.github.com"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "raw.githubusercontent.com"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "objects.githubusercontent.com"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "opencode.ai"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "cache.nixos.org"
+port = 443
+proto = "tcp"

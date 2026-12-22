@@ -1,0 +1,7 @@
+/target
+/result
+/petri
+/petri.new
+nix/guest/result
+nix/guest/authorized_keys
+nix/guest/ca.crt

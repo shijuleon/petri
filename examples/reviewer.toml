@@ -1,0 +1,37 @@
+# Example spec — copy to ~/vms/reviewer/petri.toml or just run:
+#   petri new reviewer --ram 8G --cores 4 --allow api.anthropic.com:443 --service 3000
+name = "reviewer"
+index = 7            # subnet 10.99.7.0/30, guest 10.99.7.2, MAC 52:54:00:AB:07:02
+ram = "8G"
+cores = 4
+disk = "40G"
+user = "agent"
+agent = "opencode"   # petri agent runs this by default; --agent overrides
+workspace = "/home/user/vms/reviewer/workspace" # absolute host path; adjust to your machine
+base_image = "nixos" # built-in NixOS guest (nix/guest/flake.nix) or a path to a qcow2
+dns = "8.8.8.8"      # pinned resolver; nft allows :53 only to this IP
+display = "none"     # or "spice" for a window + clipboard
+boot = "efi"         # "legacy" for BIOS-installed disks (no EFI boot entry)
+
+# Path-tier (Squid): only POST /v1/messages to Anthropic; direct nft route
+# to this host is suppressed. HTTPS is CONNECT/host-only unless http_bump.
+[[http_allow]]
+method = "POST"
+host = "api.anthropic.com"
+path = "/v1/messages"
+# http_bump = true   # needs proxy CA + nix/guest/ca.crt
+
+[[allow]]
+host = "cache.nixos.org"
+port = 443
+proto = "tcp"
+
+[[allow]]
+host = "github.com"
+port = 443
+proto = "tcp"
+
+[[services]]
+port = 3000          # guest dev server: reachable from host, and from WG peers
+proto = "tcp"
+wg = true
